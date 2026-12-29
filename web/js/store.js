@@ -136,7 +136,9 @@ const Sync = {
     try {
       res = await fetch(c.url, { method: 'POST', body: JSON.stringify(Object.assign({ token: c.token, action }, payload || {})), redirect: 'follow', signal: ctl ? ctl.signal : undefined });
     } catch (e) {
-      throw new Error(e && e.name === 'AbortError' ? 'Server tidak merespons (timeout)' : 'Tidak bisa menghubungi server. Cek internet atau URL.');
+      if (e && e.name === 'AbortError') throw new Error('Server tidak merespons (timeout). Coba lagi.');
+      if (!navigator.onLine) throw new Error('Perangkat sedang offline. Nyalakan internet lalu coba lagi.');
+      const er = new Error('Server Apps Script tidak menjawab dengan benar. Biasanya karena akses deployment bukan "Anyone", atau belum dibuat "New version" setelah menambah Api.gs.'); er.code = 'NET'; throw er;
     } finally { clearTimeout(to); }
     const txt = await res.text();
     let j;
@@ -223,9 +225,8 @@ const Sync = {
     }
   },
   async connect(url, token) {
-    url = String(url || '').trim(); token = String(token || '').trim();
-    if (!/^https:\/\/script\.google(usercontent)?\.com\//.test(url)) throw new Error('URL harus link Web App Apps Script (https://script.google.com/macros/s/…/exec)');
-    if (token.length < 16) throw new Error('Token terlalu pendek');
+    url = normUrl(url); token = String(token || '').replace(/^[\s"'“”]+|[\s"'“”]+$/g, '');
+    if (token.length < 16) throw new Error('Token terlalu pendek. Salin token lengkap (40 karakter) dari Execution log setupApi.');
     const prev = DB.meta.conn;
     DB.meta.conn = { url, token };
     try { await this.call('ping', {}, 30000); }
@@ -237,6 +238,17 @@ const Sync = {
   },
   disconnect() { DB.meta.conn = null; DB.meta.since = ''; markDirty('meta'); this.set('off'); }
 };
+
+/* rapikan URL Web App: terima ID deployment saja, buang spasi/query, tolak link editor & /dev */
+function normUrl(u) {
+  u = String(u || '').trim().replace(/^[<"'“]+|[>"'”]+$/g, '');
+  if (/^AKfy[\w-]{20,}$/.test(u)) u = 'https://script.google.com/macros/s/' + u + '/exec';
+  if (/\/(edit|home\/projects)/.test(u) || /script\.google\.com\/d\//.test(u)) throw new Error('Itu link editor, bukan link Web App. Ambil dari Deploy → Manage deployments → salin "Web app URL" (berakhiran /exec).');
+  if (/\/dev(\?|$)/.test(u)) throw new Error('Link /dev hanya untuk tes dan butuh login. Pakai link yang berakhiran /exec.');
+  const m = u.match(/^https:\/\/script\.google\.com\/(?:a\/macros\/[^/]+|macros)\/s\/([\w-]+)\/exec/);
+  if (!m) throw new Error('URL tidak dikenali. Contoh yang benar: https://script.google.com/macros/s/AKfy…/exec');
+  return u.slice(0, m[0].length);
+}
 
 /* kode sambung = base64url(JSON {u,t}) — dipakai link & QR untuk perangkat lain */
 function connCode() { const c = DB.meta.conn; if (!c) return ''; return btoa(unescape(encodeURIComponent(JSON.stringify({ u: c.url, t: c.token })))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }

@@ -430,7 +430,21 @@ VIEWS.settings = function () {
     if (q('[data-lto]')) { const t = +q('[data-lto]').dataset.lto; if (Lock.native()) { const n = Lock.nativeCfg(); nativeCall('setLock', JSON.stringify({ on: n.on, timeout: t, flagSecure: n.flagSecure })); } else { const c = Lock.cfg(); c.timeout = t; Lock.save(c); } UI.render(); return; }
     if (!s) return;
     const a = s.dataset.s;
-    if (a === 'conn') { s.disabled = true; s.textContent = 'Menghubungkan…'; try { await Sync.connect($('#cU').value, $('#cT').value); Rewards.silent(); UI.toast('✅ Tersambung & tersinkron', 'ok'); } catch (er) { UI.toast('⚠ ' + esc(er.message), 'err'); } UI.render(); }
+    if (a === 'conn') {
+      const u = $('#cU').value, tk = $('#cT').value;
+      s.disabled = true; s.textContent = 'Menghubungkan…';
+      let fail = null;
+      try { await Sync.connect(u, tk); Rewards.silent(); UI.toast('✅ Tersambung & tersinkron', 'ok'); } catch (er) { fail = er; UI.toast('⚠ ' + esc(er.message), 'err'); }
+      UI.render();
+      if (fail && $('#cU')) {
+        $('#cU').value = u; $('#cT').value = tk; // jangan hapus ketikan
+        const box = document.createElement('div'); box.className = 'banner mt'; box.id = 'connHelp';
+        let link = ''; try { link = normUrl(u); } catch (e) {}
+        box.innerHTML = '<div style="display:block;line-height:1.55"><b>Cara cek:</b> buka link /exec di browser mode Incognito.<br>• Muncul <b>"Life Timeline API aktif"</b> → server benar, cek token.<br>• Muncul <b>halaman login Google</b> → Deploy → Manage deployments → ✏️ → Who has access: <b>Anyone</b>.<br>• Muncul <b>dashboard lama / error</b> → ✏️ Edit → Version: <b>New version</b> → Deploy (dan pastikan file Api sudah ada).' +
+          (link ? '<br><a class="btn sm mt" href="' + esc(link) + '" target="_blank" rel="noopener" style="display:inline-flex">🔗 Tes link di browser</a>' : '') + '</div>';
+        $('#cU').closest('.fgrid').appendChild(box);
+      }
+    }
     if (a === 'code') { const c = parseConnCode($('#cC').value); if (!c) { UI.toast('Kode tidak valid', 'err'); return; } s.disabled = true; try { await Sync.connect(c.url, c.token); Rewards.silent(); UI.toast('✅ Tersambung', 'ok'); } catch (er) { UI.toast('⚠ ' + esc(er.message), 'err'); } UI.render(); }
     if (a === 'now') { await Sync.run(); Rewards.silent(); UI.toast(Sync.state === 'idle' ? '✅ Tersinkron' : '⚠ ' + esc(Sync.err), Sync.state === 'idle' ? 'ok' : 'err'); UI.render(); }
     if (a === 'full') { await Sync.run({ full: true }); Rewards.silent(); UI.toast(Sync.state === 'idle' ? '✅ Sinkron penuh selesai' : '⚠ ' + esc(Sync.err)); UI.render(); }

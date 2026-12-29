@@ -1,5 +1,5 @@
 /* Life Timeline V4.0 — service worker: aplikasi bisa dibuka tanpa internet */
-const CACHE = 'lta-v4.0.1';
+const CACHE = 'lta-v4.0.2';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './css/app.css',
   './js/vendor/qrcode.js', './js/util.js', './js/store.js', './js/data.js', './js/fx.js', './js/ui.js', './js/lock.js',
   './js/v-today.js', './js/v-habit.js', './js/v-ibadah.js', './js/v-diary.js', './js/v-more.js', './js/app.js',
