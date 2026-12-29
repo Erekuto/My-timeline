@@ -1,4 +1,4 @@
-name: Build & Deploy
+name: Build APK
 
 on:
   push:
@@ -6,13 +6,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
-  pages: write
-  id-token: write
-
-concurrency:
-  group: pages
-  cancel-in-progress: true
+  contents: write
 
 jobs:
   apk:
@@ -35,26 +29,10 @@ jobs:
         with:
           name: LifeTimeline-apk
           path: LifeTimeline.apk
-
-  pages:
-    needs: apk
-    if: always()
-    runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
-    steps:
-      - uses: actions/checkout@v4
-      - name: Siapkan situs
-        run: cp -r web site
-      - uses: actions/download-artifact@v4
-        continue-on-error: true
+      - name: Terbitkan di Releases (mudah diunduh dari HP)
+        uses: softprops/action-gh-release@v2
         with:
-          name: LifeTimeline-apk
-          path: site
-      - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v3
-        with:
-          path: site
-      - id: deploy
-        uses: actions/deploy-pages@v4
+          tag_name: build-${{ github.run_number }}
+          name: Life Timeline (build ${{ github.run_number }})
+          files: LifeTimeline.apk
+          make_latest: true
