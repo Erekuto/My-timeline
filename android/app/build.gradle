@@ -1,0 +1,60 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'id.lifetimeline.app'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'id.lifetimeline.app'
+        minSdk 26
+        targetSdk 35
+        versionCode 40
+        versionName '4.0'
+    }
+
+    // Tampilan aplikasi diambil langsung dari folder ../../web (sama persis dengan versi website),
+    // jadi cukup ubah satu tempat dan website + Android ikut berubah.
+    sourceSets {
+        main {
+            assets.srcDirs = ['src/main/assets', '../../web']
+        }
+    }
+
+    signingConfigs {
+        // Kunci tetap agar APK versi baru bisa dipasang menimpa versi lama tanpa menghapus data.
+        lta {
+            storeFile file('lifetimeline.jks')
+            storePassword 'lifetimeline123'
+            keyAlias 'lifetimeline'
+            keyPassword 'lifetimeline123'
+        }
+    }
+
+    buildTypes {
+        debug {
+            signingConfig signingConfigs.lta
+        }
+        release {
+            minifyEnabled false
+            signingConfig signingConfigs.lta
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+        encoding 'UTF-8'
+    }
+
+    lint {
+        checkReleaseBuilds false
+        abortOnError false
+    }
+}
+
+dependencies {
+    implementation 'androidx.webkit:webkit:1.12.1'
+    implementation 'androidx.core:core:1.13.1'
+}

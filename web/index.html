@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Life Timeline</title>
+<meta name="claude:search" content="Aplikasi pengembangan diri: habit tracker, tracker ibadah harian, diary dengan mood, timer fokus, catatan kesehatan, refleksi dan review mingguan, serta timeline hidup. Ada level, XP, lencana, dan animasi perayaan yang berganti-ganti. Tema gelap nila dengan aksen ungu, navigasi bawah seperti aplikasi ponsel.">
+<meta name="theme-color" content="#0b0e1a">
+<meta name="description" content="Life Timeline — habit, ibadah, diary, fokus & refleksi dalam satu aplikasi.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="css/app.css">
+<script>try{var t=localStorage.getItem('lta_theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
+</head>
+<body>
+<div id="boot" class="boot"><div class="boot-logo">∞</div><div class="boot-t">Life Timeline</div><div class="boot-s" id="bootMsg">Memuat…</div></div>
+
+<div id="app" hidden>
+  <nav id="rail" class="rail" aria-label="Menu utama"></nav>
+  <main id="view" class="view" tabindex="-1"></main>
+  <nav id="tabs" class="tabs" aria-label="Menu utama"></nav>
+</div>
+
+<div id="sheetOv" class="ov" hidden><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
+<div id="askOv" class="ov center" hidden><div class="ask" id="askBox" role="alertdialog" aria-modal="true"></div></div>
+<div id="celebrate" class="cel" hidden></div>
+<canvas id="fx" class="fx" aria-hidden="true"></canvas>
+<div id="toasts" class="toasts" role="status" aria-live="polite"></div>
+
+<script src="js/vendor/qrcode.js"></script>
+<script src="js/util.js"></script>
+<script src="js/store.js"></script>
+<script src="js/data.js"></script>
+<script src="js/fx.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/lock.js"></script>
+<script src="js/v-today.js"></script>
+<script src="js/v-habit.js"></script>
+<script src="js/v-ibadah.js"></script>
+<script src="js/v-diary.js"></script>
+<script src="js/v-more.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
